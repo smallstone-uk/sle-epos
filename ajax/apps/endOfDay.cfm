@@ -26,9 +26,9 @@
 			<cfset yesterday[col] = loc.QYesterday[col][1]>
 		</cfloop>
 	</cfif>
-	<cfdump var="#yesterday#" label="yesterday" expand="yes" format="html" 
+<!---	<cfdump var="#yesterday#" label="yesterday" expand="yes" format="html" 
 		output="#application.site.dir_logs#dump-#DateFormat(Now(),'yyyymmdd')#-#TimeFormat(Now(),'HHMMSS')#.htm">
-
+--->
 	<cffunction name="ScratchGames" access="public" returntype="struct">
 		<cfset var loc = {}>
 		<cfset loc.result = {}>
@@ -36,7 +36,7 @@
 		
 		<cftry>
 			<cfquery name="loc.QProducts" datasource="#GetDataSource()#">		<!--- load product and latest stock item --->
-				SELECT															<!--- load scratchcards array --->
+				SELECT
 					prodID,prodRef,prodTitle,siPackQty,siOurPrice
 					FROM tblProducts
 					LEFT JOIN tblStockItem ON prodID = siProduct
@@ -49,7 +49,7 @@
 					WHERE prodEPOSCatID = 251
 					ORDER BY prodRef
 			</cfquery>
-			<cfloop query="loc.QProducts">
+			<cfloop query="loc.QProducts">										<!--- load scratchcards array --->
 				<cfset ArrayAppend(loc.result.games, {
 					prodID = prodID,
 					prodRef = prodRef,

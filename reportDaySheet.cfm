@@ -106,9 +106,48 @@
 		<cfset today = ep.QueryToStruct(QDayHeader)>
 		<cfset tickNow = GetTickCount()>
 		<p>#tickNow - sysTime#ms Load Day Header...</p>
-		
+		<cfset scratchGameData = ScratchGames()>
+		<cfdump var="#scratchGameData#" label="scratchGameData" expand="false">
 	</cfoutput>
 </cfif>
+
+	<cffunction name="ScratchGames" access="public" returntype="struct">
+		<cfset var loc = {}>
+		<cfset loc.result = {}>
+		<cfset loc.result.games = []>
+		
+		<cftry>
+			<cfquery name="loc.QProducts" datasource="#parm.datasource#">		<!--- load product and latest stock item --->
+				SELECT
+					prodID,prodRef,prodTitle,siPackQty,siOurPrice
+					FROM tblProducts
+					LEFT JOIN tblStockItem ON prodID = siProduct
+					INNER JOIN tblStockOrder ON soID = siOrder
+					AND tblStockItem.siID = (
+						SELECT MAX( siID )
+						FROM tblStockItem
+						WHERE prodID = siProduct
+					)
+					WHERE prodEPOSCatID = 251
+					ORDER BY prodRef
+			</cfquery>
+			<cfloop query="loc.QProducts">										<!--- load scratchcards array --->
+				<cfset ArrayAppend(loc.result.games, {
+					prodID = prodID,
+					prodRef = prodRef,
+					prodTitle = prodTitle,
+					siPackQty = siPackQty,
+					siOurPrice = siOurPrice
+				})>
+			</cfloop>
+			
+		<cfcatch type="any">
+			<cfdump var="#cfcatch#" label="cfcatch" expand="yes" format="html" 
+				output="#application.site.dir_logs#err-#DateFormat(Now(),'yyyymmdd')#-#TimeFormat(Now(),'HHMMSS')#.htm">
+		</cfcatch>
+		</cftry>
+		<cfreturn loc.result>
+	</cffunction>
 
 	<cffunction name="GetTotal" access="public" returntype="numeric">
 		<cfargument name="data" type="struct" required="yes">
@@ -139,7 +178,7 @@
 </div>
 <cfif StructKeyExists(form,"reportDateFrom")>
 	<div id="xreading3" class="totalPanel">
-		<div class="header">Shop Daysheet Summary &nbsp; &nbsp; #LSDateFormat(form.reportDateFrom,'ddd dd-mmm-yyyy')# &nbsp; &nbsp; #LSTimeFormat(Now())#</div>
+		<div class="header">Shop Daysheet Summary &nbsp; &nbsp; #LSDateFormat(form.reportDateFrom,'ddd dd-mmm-yyyy')# &nbsp; &nbsp; Last Run #LSTimeFormat(Now())#</div>
 		<table class="tableList" border="1">
 			<tr>
 				<th>Group</th>
@@ -408,6 +447,64 @@
 				</tr>
 			</table>
 		</div>
+		
+
+		<div id="xreading8" class="totalPanel">
+			<div class="header">Scratch Cards new </div>
+				<table class="tableList" border="1">
+					<tr>
+						<th>Game</th>
+						<th>Pack</th>
+						<th>Value</th>
+						<th>Start</th>
+						<th>End</th>
+						<th>Qty</th>
+						<th>Total</th>
+					</tr>
+					<cfset game = 0>
+					<cfset totalSC = 0>
+					<cfloop array="#scratchGameData.games#" index="loc.item">
+						<cfset game++>
+						<cfset gStart = "dhsc_g#game#_start">
+						<cfset gEnd = "dhsc_g#game#_end">
+						<cfset sold = 0>
+						<cfset value = 0>
+						<cfset start = -1>
+						<cfset end = -2>
+						<cfif StructIsEmpty(today)>
+							<cfif StructIsEmpty(yesterday)>
+								<cfset start = "">
+								<cfset end = "">
+							<cfelse>
+								<cfset start = StructFind(yesterday,gEnd)>
+								<cfset end = "">
+							</cfif>
+						<cfelse>
+							<cfset start = StructFind(today,gStart)>
+							<cfset end = StructFind(today,gEnd)>
+							<cfset sold = val(start) - val(end)>
+							<cfset value = sold * loc.item.siOurPrice>
+							<cfset totalSC += value>
+						</cfif>
+						<tr>
+							<th>#loc.item.prodtitle#</th>
+							<th>#loc.item.siPackQty#</th>
+							<th>&pound;#loc.item.siOurPrice#</th>
+							<td>#start#</td>
+							<td>#end#</td>
+							<td>#sold#</td>
+							<td>#DecimalFormat(value)#</td>
+						</tr>
+					</cfloop>
+					<tr>
+						<th colspan="6" align="right">Total</th>
+						<th align="right">#DecimalFormat(totalSC)#</th>
+					</tr>
+				</table>
+			</div>
+		</div>
+		
+<!---		
 		<div id="xreading8" class="totalPanel">
 			<div class="header">Scratch Cards</div>
 				<table class="tableList" border="1">
@@ -456,6 +553,7 @@
 				</table>
 			</div>
 		</div>
+--->
 	</cfif>
 
 	<div style="clear:both"></div>
