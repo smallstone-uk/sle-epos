@@ -447,115 +447,114 @@
 				</tr>
 			</table>
 		</div>
-		
 
-		<div id="xreading8" class="totalPanel">
-			<div class="header">Scratch Cards new </div>
-				<table class="tableList" border="1">
-					<tr>
-						<th>Game</th>
-						<th>Pack</th>
-						<th>Value</th>
-						<th>Start</th>
-						<th>End</th>
-						<th>Qty</th>
-						<th>Total</th>
-					</tr>
-					<cfset game = 0>
-					<cfset totalSC = 0>
-					<cfloop array="#scratchGameData.games#" index="loc.item">
-						<cfset game++>
-						<cfset gStart = "dhsc_g#game#_start">
-						<cfset gEnd = "dhsc_g#game#_end">
-						<cfset sold = 0>
-						<cfset value = 0>
-						<cfset start = -1>
-						<cfset end = -2>
-						<cfif StructIsEmpty(today)>
-							<cfif StructIsEmpty(yesterday)>
-								<cfset start = "">
-								<cfset end = "">
+		<cfif endofDay gte '2026-10-01'>	<!--- date the scratchcard numbering was reversed --->		
+			<div id="xreading8" class="totalPanel">
+				<div class="header">Scratch Cards (descending)</div>
+					<table class="tableList" border="1">
+						<tr>
+							<th>Game</th>
+							<th>Pack</th>
+							<th>Value</th>
+							<th>Start</th>
+							<th>End</th>
+							<th>Qty</th>
+							<th>Total</th>
+						</tr>
+						<cfset game = 0>
+						<cfset totalSC = 0>
+						<cfloop array="#scratchGameData.games#" index="loc.item">
+							<cfset game++>
+							<cfset gStart = "dhsc_g#game#_start">
+							<cfset gEnd = "dhsc_g#game#_end">
+							<cfset sold = 0>
+							<cfset value = 0>
+							<cfset start = -1>
+							<cfset end = -2>
+							<cfif StructIsEmpty(today)>
+								<cfif StructIsEmpty(yesterday)>
+									<cfset start = "">
+									<cfset end = "">
+								<cfelse>
+									<cfset start = StructFind(yesterday,gEnd)>
+									<cfset end = "">
+								</cfif>
 							<cfelse>
-								<cfset start = StructFind(yesterday,gEnd)>
-								<cfset end = "">
+								<cfset start = StructFind(today,gStart)>
+								<cfset end = StructFind(today,gEnd)>
+								<cfset sold = val(start) - val(end)>
+								<cfset value = sold * loc.item.siOurPrice>
+								<cfset totalSC += value>
 							</cfif>
-						<cfelse>
+							<tr>
+								<th>#loc.item.prodtitle#</th>
+								<td align="right">#loc.item.siPackQty#</td>
+								<td align="right">&pound;#loc.item.siOurPrice#</td>
+								<td align="right">#start#</td>
+								<td align="right">#end#</td>
+								<td align="right">#sold#</td>
+								<td align="right">#DecimalFormat(value)#</td>
+							</tr>
+						</cfloop>
+						<tr>
+							<th colspan="6" align="right">Total</th>
+							<th align="right">#DecimalFormat(totalSC)#</th>
+						</tr>
+					</table>
+				</div>
+			</div>
+		<cfelse>		
+			<div id="xreading8" class="totalPanel">
+				<div class="header">Scratch Cards (ascending)</div>
+					<table class="tableList" border="1">
+						<tr>
+							<th>Game</th>
+							<th>Pack</th>
+							<th>Value</th>
+							<th>Start</th>
+							<th>End</th>
+							<th>Qty</th>
+							<th>Total</th>
+						</tr>
+						<cfset totalSC = 0>
+						<cfset gameValues = [5,5,3,3,2,2,1,1]>
+						<cfset packQtys = [60,60,60,60,120,120,180,180]>
+						<cfloop from="1" to="8" index="game">
+							<cfset gStart = "dhsc_g#game#_start">
+							<cfset gEnd = "dhsc_g#game#_end">
+							<cfset addPack = 0>
+							<cfset sold = 0>
+							<cfset value = 0>
 							<cfset start = StructFind(today,gStart)>
 							<cfset end = StructFind(today,gEnd)>
-							<cfset sold = val(start) - val(end)>
-							<cfset value = sold * loc.item.siOurPrice>
+							<cfif end lt start><cfset addPack = packQtys[game]></cfif>
+							<cfset sold = val(end) + addPack - val(start)>
+							<cfset value = sold * gameValues[game]>
 							<cfset totalSC += value>
-						</cfif>
+							<cfif end eq 0><cfset end = ""></cfif>
+							<cfif sold eq 0><cfset sold = ""></cfif>
+							<cfif value eq 0><cfset value = "">
+								<cfelse><cfset value = DecimalFormat(value)></cfif>
+							<tr>
+								<td>#game# ##</td>
+								<td>#packQtys[game]#</td>
+								<td>&pound;#gameValues[game]#</td>
+								<td align="right">#start#</td>
+								<td align="right">#end#</td>
+								<td align="right">#sold#</td>
+								<td align="right">#value#</td>
+							</tr>
+						</cfloop>
 						<tr>
-							<th>#loc.item.prodtitle#</th>
-							<th>#loc.item.siPackQty#</th>
-							<th>&pound;#loc.item.siOurPrice#</th>
-							<td>#start#</td>
-							<td>#end#</td>
-							<td>#sold#</td>
-							<td>#DecimalFormat(value)#</td>
+							<th colspan="6" align="right">Total</th>
+							<th align="right">#DecimalFormat(totalSC)#</th>
 						</tr>
-					</cfloop>
-					<tr>
-						<th colspan="6" align="right">Total</th>
-						<th align="right">#DecimalFormat(totalSC)#</th>
-					</tr>
-				</table>
+					</table>
+				</div>
 			</div>
-		</div>
-		
-<!---		
-		<div id="xreading8" class="totalPanel">
-			<div class="header">Scratch Cards</div>
-				<table class="tableList" border="1">
-					<tr>
-						<th>Game</th>
-						<th>Pack</th>
-						<th>Value</th>
-						<th>Start</th>
-						<th>End</th>
-						<th>Qty</th>
-						<th>Total</th>
-					</tr>
-					<cfset totalSC = 0>
-					<cfset gameValues = [5,5,3,3,2,2,1,1]>
-					<cfset packQtys = [60,60,60,60,120,120,180,180]>
-					<cfloop from="1" to="8" index="game">
-						<cfset gStart = "dhsc_g#game#_start">
-						<cfset gEnd = "dhsc_g#game#_end">
-						<cfset addPack = 0>
-						<cfset sold = 0>
-						<cfset value = 0>
-						<cfset start = StructFind(today,gStart)>
-						<cfset end = StructFind(today,gEnd)>
-						<cfif end lt start><cfset addPack = packQtys[game]></cfif>
-						<cfset sold = val(end) + addPack - val(start)>
-						<cfset value = sold * gameValues[game]>
-						<cfset totalSC += value>
-						<cfif end eq 0><cfset end = ""></cfif>
-						<cfif sold eq 0><cfset sold = ""></cfif>
-						<cfif value eq 0><cfset value = "">
-							<cfelse><cfset value = DecimalFormat(value)></cfif>
-						<tr>
-							<td>#game# ##</td>
-							<td>#packQtys[game]#</td>
-							<td>&pound;#gameValues[game]#</td>
-							<td align="right">#start#</td>
-							<td align="right">#end#</td>
-							<td align="right">#sold#</td>
-							<td align="right">#value#</td>
-						</tr>
-					</cfloop>
-					<tr>
-						<th colspan="6" align="right">Total</th>
-						<th align="right">#DecimalFormat(totalSC)#</th>
-					</tr>
-				</table>
-			</div>
-		</div>
---->
+		</cfif>
 	</cfif>
-
+	
 	<div style="clear:both"></div>
 	<div class="totalPanel">
 		<div class="header">Tran Dump</div>
