@@ -43,14 +43,14 @@
 <cfset parm.reportDateTo = Now()>
 <cfif StructKeyExists(form,"reportDateFrom")>
 	<cfflush interval="20">
-	<p>Starting the report...</p>
+	<!---<p>Starting the report...</p>--->
 	<cfoutput>
 		<cfset sysTime = GetTickCount()>
 		<cfset parm.reportDateFrom = form.reportDateFrom>
 		<cfset epos = ecfc.LoadEPOSTotals(parm)>
 		<cfset endofDay = DateFormat(DateAdd("d",1,form.reportDateFrom),"yyyy-mm-dd")>
 		<cfset tickNow = GetTickCount()>
-		<p>#tickNow - sysTime#ms Load EPOS totals...</p>
+		<!---<p>#tickNow - sysTime#ms Load EPOS totals...</p>--->
 		<!---<cfdump var="#epos#" label="epos" expand="true">--->
 		
 		<cfset sysTime = GetTickCount()>
@@ -67,7 +67,7 @@
 			GROUP by pgNomGroup
 		</cfquery>
 		<cfset tickNow = GetTickCount()>
-		<p>#tickNow - sysTime#ms Load group summary...</p>
+		<!---<p>#tickNow - sysTime#ms Load group summary...</p>--->
 		<!---<cfdump var="#QItemSum2#" label="QItemSum2" expand="false">--->
 		
 		<cfset sysTime = GetTickCount()>
@@ -83,7 +83,7 @@
 			GROUP by eiClass, eiType, pgTitle <!---,prodEposCatID--->
 		</cfquery>
 		<cfset tickNow = GetTickCount()>
-		<p>#tickNow - sysTime#ms Load class summary...</p>
+		<!---<p>#tickNow - sysTime#ms Load class summary...</p>--->
 		<!---<cfdump var="#QItemSummary#" label="QItemSummary" expand="false">--->
 		
 		<cfset sysTime = GetTickCount()>
@@ -94,7 +94,7 @@
 			AND ehTimeStamp < '#endofDay#'
 		</cfquery>
 		<cfset tickNow = GetTickCount()>
-		<p>#tickNow - sysTime#ms Load cashback summary...</p>
+		<!---<p>#tickNow - sysTime#ms Load cashback summary...</p>--->
 		
 		<cfset sysTime = GetTickCount()>
 		<cfquery name="QDayHeader" datasource="#parm.datasource#">
@@ -105,9 +105,8 @@
 		</cfquery>
 		<cfset today = ep.QueryToStruct(QDayHeader)>
 		<cfset tickNow = GetTickCount()>
-		<p>#tickNow - sysTime#ms Load Day Header...</p>
+		<!---<p>#tickNow - sysTime#ms Load Day Header...</p>--->
 		<cfset scratchGameData = ScratchGames()>
-		<cfdump var="#scratchGameData#" label="scratchGameData" expand="false">
 	</cfoutput>
 </cfif>
 
