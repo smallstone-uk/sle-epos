@@ -155,8 +155,11 @@
 				<cfset loc.dealRec.remQty = 0>
 				<cfset loc.count = 0>
 				<cfset loc.start = 1>
-				<cfif loc.dealData.edEnds gte loc.today>
-					<cfswitch expression="#loc.dealData.edDealType#">
+				<cfset loc.dealType = loc.dealData.edDealType>
+				<cfif loc.dealData.edEnds lt loc.today>
+					<cfset loc.dealType = "nodeal">
+				</cfif>
+					<cfswitch expression="#loc.dealType#">
 
 						<cfcase value="nodeal">
 							<cfloop array="#loc.dealRec.prices#" index="loc.priceKey">
@@ -580,9 +583,6 @@
 						</cfcase>
 
 					</cfswitch>
-				<cfelse>
-					<cfset loc.dealRec.msg = "deal expired">
-				</cfif>
 			</cfloop>
 		<cfcatch type="any">
 			<cfdump var="#cfcatch#" label="ProcessDeals" expand="yes" format="html"
